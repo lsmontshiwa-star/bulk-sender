@@ -98,6 +98,11 @@ Other commands are `python -m bulksender tick` (one run) and `python -m bulksend
 | Log | Every email sent, previewed, skipped, replied, bounced, stopped |
 | Recipes | Starter campaigns you can copy and adapt |
 
+## Public or private repository
+
+- **Public:** free unlimited runs, so you can set TICK_MINUTES to 5. Anyone can read the code and the run logs. The logs mask every email address (th***@bi***.com), and passwords, keys and contacts are never in the repository.
+- **Private:** nobody else sees it. You get 2,000 free minutes a month, which is enough for one run every 10 minutes during working hours.
+
 ## Rules you are responsible for
 
 - **Unsolicited email law differs by country.**

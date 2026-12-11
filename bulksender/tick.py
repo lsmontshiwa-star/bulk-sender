@@ -1,4 +1,5 @@
 """One run: read the sheet, check inboxes for replies, decide, personalise, send, write back."""
+import re
 import random
 import time
 from collections import defaultdict
@@ -9,6 +10,14 @@ from . import enrich, replies
 from .mailer import Box, SendError
 from .plan import plan, truthy, num, parse_dt, local_day
 from .render import fields_for, compose, problems
+
+
+_EMAIL = re.compile(r'([A-Za-z0-9._%+-]{1,2})[A-Za-z0-9._%+-]*@([A-Za-z0-9-]{1,2})[A-Za-z0-9.-]*\.([A-Za-z]{2,})')
+
+
+def private(log):
+    """Run logs on a public GitHub repo can be read by anyone, so email addresses are masked: th***@bi***.com"""
+    return lambda *a: log(*[_EMAIL.sub(lambda m: '%s***@%s***.%s' % m.groups(), str(x)) for x in a])
 
 
 def now_iso(d=None):
@@ -41,6 +50,7 @@ def check_replies(data, now, log):
 
 def run(sheet, mode='tick', now=None, log=lambda *a: print(*a, flush=True), sleep=time.sleep):
     now = now or datetime.now(timezone.utc)
+    log = private(log)
     data = sheet.pull(mode)
     S = data.get('settings', {})
     if mode == 'test':
