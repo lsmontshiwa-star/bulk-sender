@@ -1,0 +1,36 @@
+name: Send
+# Started by the control sheet (Bulk Sender > Start sending automatically / Run once now / Test my inboxes).
+# It only runs when a campaign is inside its hours, so GitHub minutes are spent only on real sending.
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'tick (send) or test (check inboxes)'
+        required: false
+        default: 'tick'
+
+concurrency:
+  group: bulk-sender
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Run
+        env:
+          SHEET_API_URL: ${{ secrets.SHEET_API_URL }}
+          SHEET_API_TOKEN: ${{ secrets.SHEET_API_TOKEN }}
+          MODE: ${{ inputs.mode }}
+        run: |
+          case "$MODE" in test) python -m bulksender test ;; *) python -m bulksender tick ;; esac
